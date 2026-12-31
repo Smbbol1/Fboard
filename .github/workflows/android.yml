@@ -45,10 +45,10 @@ jobs:
       - name: Bundle Vosk Offline ES Model
         run: |
           mkdir -p app/src/main/assets/vosk-model-es
-          curl -L -sS https://alphacephei.com -o /tmp/vosk.zip
+          curl -fL -sS https://alphacephei.com/vosk/models/vosk-model-small-es-0.42.zip -o /tmp/vosk.zip
           unzip -q /tmp/vosk.zip -d /tmp/vosk_ext
           cp -r /tmp/vosk_ext/vosk-model-small-es-0.42/* app/src/main/assets/vosk-model-es/
-          rm -rf /tmp/vosk.zip /tmp/vosk_ext
+          echo vosk-es-0.42 > app/src/main/assets/vosk-model-es/uuid && rm -rf /tmp/vosk.zip /tmp/vosk_ext
       - name: Build with Gradle
         env:
           KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
