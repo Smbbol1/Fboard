@@ -7,7 +7,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.*
@@ -26,14 +25,14 @@ import dev.patrickgold.florisboard.FlorisImeService
 @Composable
 fun VoiceDictationPanel() {
     val context = LocalContext.current
-    LaunchedEffect(Unit) { VoskOfflineEngine.checkAndLoadModel(context, autoStart = false) }
+    LaunchedEffect(Unit) { VoskOfflineEngine.checkAndLoadModel(context, autoStart = true) }
     Column(
         modifier = Modifier.fillMaxWidth().height(230.dp).background(Color(0xFF16181D)).padding(14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(text = "DICTADO OFFLINE (VOSK ES)", color = Color(0xFF7DD3FC), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(text = "DICTADO OFFLINE INTEGRADO (ES)", color = Color(0xFF7DD3FC), fontSize = 12.sp, fontWeight = FontWeight.Bold)
             IconButton(onClick = { VoskOfflineEngine.closePanel() }, modifier = Modifier.size(32.dp)) {
                 Icon(Icons.Default.Close, contentDescription = "Cerrar", tint = Color.White)
             }
@@ -46,29 +45,17 @@ fun VoiceDictationPanel() {
             maxLines = 2,
             modifier = Modifier.fillMaxWidth().background(Color(0xFF22262E), RoundedCornerShape(10.dp)).padding(10.dp),
         )
-        if (!VoskOfflineEngine.modelReady) {
-            if (VoskOfflineEngine.isDownloading) {
-                LinearProgressIndicator(progress = { VoskOfflineEngine.downloadProgress }, modifier = Modifier.fillMaxWidth())
-            } else {
-                Button(onClick = { VoskOfflineEngine.downloadSpanishModel(context) }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7))) {
-                    Icon(Icons.Default.Download, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text("Descargar Modelo Español Offline (39 MB)")
-                }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            FilledIconButton(
+                onClick = { VoskOfflineEngine.toggleListening(context) },
+                modifier = Modifier.size(64.dp),
+                shape = CircleShape,
+                colors = IconButtonDefaults.filledIconButtonColors(containerColor = if (VoskOfflineEngine.isListening) Color(0xFFDC2626) else Color(0xFF16A34A)),
+            ) {
+                Icon(if (VoskOfflineEngine.isListening) Icons.Default.Stop else Icons.Default.Mic, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
             }
-        } else {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                FilledIconButton(
-                    onClick = { VoskOfflineEngine.toggleListening(context) },
-                    modifier = Modifier.size(64.dp),
-                    shape = CircleShape,
-                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = if (VoskOfflineEngine.isListening) Color(0xFFDC2626) else Color(0xFF16A34A)),
-                ) {
-                    Icon(if (VoskOfflineEngine.isListening) Icons.Default.Stop else Icons.Default.Mic, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
-                }
-                IconButton(onClick = { FlorisImeService.currentInputConnection()?.deleteSurroundingText(1, 0) }) {
-                    Icon(Icons.AutoMirrored.Filled.Backspace, contentDescription = "Borrar", tint = Color.White)
-                }
+            IconButton(onClick = { FlorisImeService.currentInputConnection()?.deleteSurroundingText(1, 0) }) {
+                Icon(Icons.AutoMirrored.Filled.Backspace, contentDescription = "Borrar", tint = Color.White)
             }
         }
     }

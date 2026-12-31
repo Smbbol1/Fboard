@@ -413,7 +413,11 @@ class FlorisImeService : LifecycleInputMethodService() {
 
     override fun onWindowShown() {
         super.onWindowShown()
-        if (windowController.onWindowShown()) {
+        if (windowController.onWindowShown()
+            if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED && !VoskOfflineEngine.micPrompted) {
+                VoskOfflineEngine.micPrompted = true
+                launchSettings()
+            }) {
             flogInfo(LogTopic.IMS_EVENTS)
         } else {
             flogWarning(LogTopic.IMS_EVENTS) { "Ignoring (is already shown)" }
