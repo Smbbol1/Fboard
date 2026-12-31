@@ -229,7 +229,7 @@ class FlorisImeService : LifecycleInputMethodService() {
      * @return true if the switch was successful
      */
     fun switchToVoiceInputMethod(): Boolean {
-        VoskOfflineEngine.openPanel(this)
+        VoskOfflineEngine.toggleListening(this)
         if (true) return true
         val imm = systemServiceOrNull(InputMethodManager::class) ?: return false
         val list: List<InputMethodInfo> = imm.enabledInputMethodList
@@ -427,7 +427,7 @@ class FlorisImeService : LifecycleInputMethodService() {
     override fun onWindowHidden() {
         super.onWindowHidden()
         if (windowController.onWindowHidden()) {
-            VoskOfflineEngine.closePanel()
+            VoskOfflineEngine.stopListening()
             flogInfo(LogTopic.IMS_EVENTS)
             imeController.updateStateBlocking {
                 state = state.copy(

@@ -23,6 +23,7 @@ import android.view.KeyEvent
 import android.view.inputmethod.InputConnection
 import androidx.compose.runtime.staticCompositionLocalOf
 import dev.patrickgold.florisboard.FlorisImeService
+import dev.patrickgold.florisboard.ime.voice.VoskOfflineEngine
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.ime.ImeUiMode
 import dev.patrickgold.florisboard.ime.clipboard.ClipboardManager
@@ -498,6 +499,7 @@ class ImeController(
         }
 
         override fun emitEnter() {
+        if (VoskOfflineEngine.isListening) VoskOfflineEngine.stopListening()
             val info = state.editor.info
             val isShiftPressed = false // TODO inputEventDispatcher.isPressed(KeyCode.SHIFT)
             if (info.imeOptions.flagNoEnterAction || info.inputAttributes.flagTextMultiLine && isShiftPressed) {

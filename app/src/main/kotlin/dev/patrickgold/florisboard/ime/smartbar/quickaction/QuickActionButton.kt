@@ -16,7 +16,13 @@
 
 package dev.patrickgold.florisboard.ime.smartbar.quickaction
 
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import dev.patrickgold.florisboard.ime.voice.VoskOfflineEngine
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -62,12 +68,15 @@ fun QuickActionButton(
         QuickActionBarType.EDITOR_TILE -> FlorisImeUi.SmartbarActionsEditorTile
     }.elementName
 
+    val isVoiceListening = descriptor == ImeActions.ExternalVoiceInput && VoskOfflineEngine.isListening
+    val blinkAlpha = if (isVoiceListening) rememberInfiniteTransition(label = "mic").animateFloat(1f, 0.25f, infiniteRepeatable(tween(450), RepeatMode.Reverse), label = "a").value else 1f
+    val micMod = if (isVoiceListening) modifier.aspectRatio(1f).alpha(blinkAlpha).background(Color(0xFFDC2626), CircleShape) else modifier.aspectRatio(1f)
     PlainTooltip(action.computeTooltip(imeState), enabled = type == QuickActionBarType.INTERACTIVE_BUTTON) {
         ImeKeyButton(
             elementName = elementName,
             output = descriptor,
             isEnabled = isEnabled,
-            modifier = modifier.aspectRatio(1f),
+            modifier = micMod,
         ) { display ->
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 // Render foreground
