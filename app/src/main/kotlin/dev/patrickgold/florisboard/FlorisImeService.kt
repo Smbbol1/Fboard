@@ -45,6 +45,7 @@ import androidx.lifecycle.lifecycleScope
 import dev.patrickgold.florisboard.app.FlorisAppActivity
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.ime.ImeUiMode
+import dev.patrickgold.florisboard.ime.voice.VoskOfflineEngine
 import dev.patrickgold.florisboard.ime.editor.FlorisEditorInfo
 import dev.patrickgold.florisboard.ime.keyboard3.isFullscreenInputRequired
 import dev.patrickgold.florisboard.ime.keyboard3.ImeEditor
@@ -228,6 +229,8 @@ class FlorisImeService : LifecycleInputMethodService() {
      * @return true if the switch was successful
      */
     fun switchToVoiceInputMethod(): Boolean {
+        VoskOfflineEngine.openPanel(this)
+        if (true) return true
         val imm = systemServiceOrNull(InputMethodManager::class) ?: return false
         val list: List<InputMethodInfo> = imm.enabledInputMethodList
         for (el in list) {
@@ -420,6 +423,7 @@ class FlorisImeService : LifecycleInputMethodService() {
     override fun onWindowHidden() {
         super.onWindowHidden()
         if (windowController.onWindowHidden()) {
+            VoskOfflineEngine.closePanel()
             flogInfo(LogTopic.IMS_EVENTS)
             imeController.updateStateBlocking {
                 state = state.copy(

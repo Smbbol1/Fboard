@@ -96,8 +96,21 @@ configure<ApplicationExtension> {
         compose = true
     }
 
+    signingConfigs {
+        create("ciFixed") {
+            val envKs = System.getenv("KEYSTORE_PATH")
+            if (!envKs.isNullOrBlank() && file(envKs).exists() && file(envKs).length() > 0) {
+                storeFile = file(envKs)
+                storePassword = System.getenv("APP_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("APP_KEY_ALIAS")
+                keyPassword = System.getenv("APP_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         named("debug") {
+            val envKs = System.getenv("KEYSTORE_PATH")
+            if (!envKs.isNullOrBlank() && file(envKs).exists() && file(envKs).length() > 0) { signingConfig = signingConfigs.getByName("ciFixed") }
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug+${getGitCommitHash(short = true).get()}"
 
@@ -115,6 +128,8 @@ configure<ApplicationExtension> {
         }
 
         named("release") {
+            val envKs = System.getenv("KEYSTORE_PATH")
+            if (!envKs.isNullOrBlank() && file(envKs).exists() && file(envKs).length() > 0) { signingConfig = signingConfigs.getByName("ciFixed") }
             versionNameSuffix = projectVersionNameSuffix
 
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -171,6 +186,8 @@ kover {
 }
 
 dependencies {
+    implementation("net.java.dev.jna:jna:5.13.0@aar")
+    implementation("com.alphacephei:vosk-android:0.3.47")
     val composeBom = platform(libs.androidx.compose.bom)
     implementation(composeBom)
     // testImplementation(composeBom)

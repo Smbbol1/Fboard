@@ -40,19 +40,15 @@ jobs:
         env:
           B64: ${{ secrets.APP_KEYSTORE_B64 }}
         run: |
-          if [ -n "$B64" ]; then
-            printf "%s" "$B64" | tr -d '\n\r ' | base64 -d > "$RUNNER_TEMP/release.keystore"
-            if [ -s "$RUNNER_TEMP/release.keystore" ]; then
-              echo "SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
-            fi
-          fi
+          if [ -n "$B64" ]; then printf "%s" "$B64" | tr -d '\n\r ' | base64 -d > "$RUNNER_TEMP/release.keystore" && test -s "$RUNNER_TEMP/release.keystore"; fi
       - name: Build with Gradle
         env:
+          KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
           APP_KEYSTORE_PASSWORD: ${{ secrets.APP_KEYSTORE_PASSWORD }}
           APP_KEY_ALIAS: ${{ secrets.APP_KEY_ALIAS }}
           APP_KEY_PASSWORD: ${{ secrets.APP_KEY_PASSWORD }}
         run: ./gradlew clean assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: FlorisBoard-debug.apk
+          name: app-debug.apk
           path: app/build/outputs/apk/debug/app-debug.apk
