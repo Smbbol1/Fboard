@@ -18,6 +18,18 @@ package dev.patrickgold.florisboard.ime.smartbar.quickaction
 
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.dp
+import dev.patrickgold.florisboard.app.FlorisPreferenceStore
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.alpha
@@ -71,12 +83,56 @@ fun QuickActionButton(
     val isVoiceListening = descriptor == ImeActions.ExternalVoiceInput && VoskOfflineEngine.isListening
     val blinkAlpha = if (isVoiceListening) rememberInfiniteTransition(label = "mic").animateFloat(1f, 0.25f, infiniteRepeatable(tween(450), RepeatMode.Reverse), label = "a").value else 1f
     val micMod = if (isVoiceListening) modifier.aspectRatio(1f).alpha(blinkAlpha).background(Color(0xFFDC2626), CircleShape) else modifier.aspectRatio(1f)
+    val prefs by FlorisPreferenceStore
+    val scope = rememberCoroutineScope()
+    val swapTarget = QuickActionSwapState.selectedAction.value
+    val isSwapSelected = type == QuickActionBarType.INTERACTIVE_BUTTON && swapTarget == action
+    val swapMod = if (isSwapSelected) micMod.border(2.dp, Color(0xFFFACC15), RoundedCornerShape(10.dp)).background(Color(0x40FACC15), RoundedCornerShape(10.dp)) else micMod
+    val gestureMod = swapMod.pointerInput(action, type, swapTarget) {
+        if (descriptor == ImeActions.ToggleActionsOverflow) return@pointerInput
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            if (type == QuickActionBarType.INTERACTIVE_BUTTON) {
+                var triggered = false
+                val job = scope.launch {
+                    delay(450)
+                    triggered = true
+                    if (QuickActionSwapState.selectedAction.value == action) {
+                        QuickActionSwapState.selectedAction.value = null
+                    } else {
+                        QuickActionSwapState.selectedAction.value = action
+                        if (!imeState.isActionsOverflowVisible) {
+                            imeController.updateStateBlocking { emitDescriptor(ImeActions.ToggleActionsOverflow) }
+                        }
+                    }
+                }
+                waitForUpOrCancellation(pass = PointerEventPass.Initial)
+                job.cancel()
+                if (triggered) down.consume()
+            } else if (type == QuickActionBarType.INTERACTIVE_TILE && swapTarget != null) {
+                val up = waitForUpOrCancellation(pass = PointerEventPass.Initial)
+                if (up != null) {
+                    up.consume()
+                    scope.launch {
+                        val cur = prefs.smartbar.actionArrangement.get()
+                        val newSticky = cur.stickyAction?.let { if (it == swapTarget) action else it }
+                        val newStickies = cur.stickyActions.map { if (it == swapTarget) action else it }
+                        val newDyn = cur.dynamicActions.map { if (it == swapTarget) action else it }
+                        val newHid = cur.hiddenActions.map { if (it == swapTarget) action else it }
+                        prefs.smartbar.actionArrangement.set(cur.copy(stickyAction = newSticky, stickyActions = newStickies, dynamicActions = newDyn, hiddenActions = newHid).distinct())
+                        QuickActionSwapState.selectedAction.value = null
+                        imeController.updateStateBlocking { state = state.copy(flags = state.flags.withActionsOverflowVisible(false)) }
+                    }
+                }
+            }
+        }
+    }
     PlainTooltip(action.computeTooltip(imeState), enabled = type == QuickActionBarType.INTERACTIVE_BUTTON) {
         ImeKeyButton(
             elementName = elementName,
             output = descriptor,
             isEnabled = isEnabled,
-            modifier = micMod,
+            modifier = gestureMod,
         ) { display ->
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 // Render foreground

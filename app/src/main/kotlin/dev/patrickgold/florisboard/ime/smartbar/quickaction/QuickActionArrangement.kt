@@ -20,6 +20,7 @@ import dev.patrickgold.florisboard.ime.keyboard.KeyData
 import dev.patrickgold.florisboard.ime.keyboard3.ImeActions
 import dev.patrickgold.florisboard.ime.text.keyboard.TextKeyData
 import dev.patrickgold.jetpref.datastore.model.PreferenceSerializer
+import androidx.compose.runtime.mutableStateOf
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.modules.SerializersModule
@@ -46,8 +47,11 @@ val QuickActionJsonConfig = Json {
     }
 }
 
-@Serializable
-data class QuickActionArrangement(
+object QuickActionSwapState {
+    val selectedAction = mutableStateOf<QuickAction?>(null)
+}
+
+@Serializable(
     val stickyAction: QuickAction? = null,
     val dynamicActions: List<QuickAction>,
     val hiddenActions: List<QuickAction>,

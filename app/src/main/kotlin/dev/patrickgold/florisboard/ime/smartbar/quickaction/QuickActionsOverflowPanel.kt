@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -56,8 +57,16 @@ fun QuickActionsOverflowPanel() {
             (dynamicActions.size - smartbarVisibleDynamicActionsCount).coerceIn(dynamicActions.indices)
         }
     }
-    val visibleActions = remember(actionArrangement, dynamicActionsCountToShow) {
-        actionArrangement.dynamicActions.takeLast(dynamicActionsCountToShow)
+    val swapTarget = QuickActionSwapState.selectedAction.value
+    DisposableEffect(Unit) {
+        onDispose { QuickActionSwapState.selectedAction.value = null }
+    }
+    val visibleActions = remember(actionArrangement, dynamicActionsCountToShow, swapTarget) {
+        if (swapTarget != null) {
+            (QuickActionArrangement.Default.dynamicActions + actionArrangement.dynamicActions + actionArrangement.hiddenActions).distinct().filter { it != swapTarget }
+        } else {
+            actionArrangement.dynamicActions.takeLast(dynamicActionsCountToShow)
+        }
     }
 
     SnyggBox(
