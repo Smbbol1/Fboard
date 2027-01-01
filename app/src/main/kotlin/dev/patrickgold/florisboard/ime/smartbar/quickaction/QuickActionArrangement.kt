@@ -48,12 +48,16 @@ val QuickActionJsonConfig = Json {
 
 @Serializable
 data class QuickActionArrangement(
-    val stickyAction: QuickAction?,
+    val stickyAction: QuickAction? = null,
     val dynamicActions: List<QuickAction>,
     val hiddenActions: List<QuickAction>,
+    val stickyActions: List<QuickAction> = emptyList(),
 ) {
+    val effectiveStickyActions: List<QuickAction>
+        get() = stickyActions.ifEmpty { listOfNotNull(stickyAction) }
+
     operator fun contains(action: QuickAction): Boolean {
-        return stickyAction == action || dynamicActions.contains(action) || hiddenActions.contains(action)
+        return effectiveStickyActions.contains(action) || dynamicActions.contains(action) || hiddenActions.contains(action)
     }
 
     inline fun forEach(block: (QuickAction) -> Unit) {
@@ -90,6 +94,7 @@ data class QuickActionArrangement(
     companion object {
         val Default = QuickActionArrangement(
             stickyAction = QuickAction.InsertK3Descriptor(ImeActions.ExternalVoiceInput),
+        stickyActions = listOf(QuickAction.InsertK3Descriptor(ImeActions.ExternalVoiceInput)),
             dynamicActions = listOf(
                 QuickAction.InsertK3Descriptor(ImeActions.ToggleFloatingWindow),
                 QuickAction.InsertK3Descriptor(ImeActions.ToggleResizeMode),

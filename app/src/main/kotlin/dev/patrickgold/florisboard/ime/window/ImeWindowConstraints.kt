@@ -239,10 +239,10 @@ sealed class ImeWindowConstraints(rootInsets: ImeInsets.Root) {
             val factor = when (formFactor.typeGuess) {
                 ImeFormFactor.Type.DESKTOP,
                 ImeFormFactor.Type.LARGE_TABLET,
-                ImeFormFactor.Type.TABLET_LANDSCAPE -> 0.25f
-                ImeFormFactor.Type.TABLET_PORTRAIT -> 0.40f
-                ImeFormFactor.Type.PHONE_LANDSCAPE -> 0.28f
-                ImeFormFactor.Type.PHONE_PORTRAIT -> 0.55f
+                ImeFormFactor.Type.TABLET_LANDSCAPE -> 0.16f
+                ImeFormFactor.Type.TABLET_PORTRAIT -> 0.25f
+                ImeFormFactor.Type.PHONE_LANDSCAPE -> 0.18f
+                ImeFormFactor.Type.PHONE_PORTRAIT -> 0.30f
             }
             (baselineScreen.width * factor).coerceAtMost(rootBounds.width)
         }
@@ -272,11 +272,11 @@ sealed class ImeWindowConstraints(rootInsets: ImeInsets.Root) {
         override val minKeyboardHeight by calculation {
             val factor = when (formFactor.typeGuess) {
                 ImeFormFactor.Type.DESKTOP,
-                ImeFormFactor.Type.LARGE_TABLET -> 0.25f
-                ImeFormFactor.Type.TABLET_LANDSCAPE -> 0.30f
-                ImeFormFactor.Type.TABLET_PORTRAIT -> 0.18f
-                ImeFormFactor.Type.PHONE_LANDSCAPE -> 0.28f
-                ImeFormFactor.Type.PHONE_PORTRAIT -> 0.20f
+                ImeFormFactor.Type.LARGE_TABLET -> 0.14f
+                ImeFormFactor.Type.TABLET_LANDSCAPE -> 0.16f
+                ImeFormFactor.Type.TABLET_PORTRAIT -> 0.11f
+                ImeFormFactor.Type.PHONE_LANDSCAPE -> 0.16f
+                ImeFormFactor.Type.PHONE_PORTRAIT -> 0.11f
             }
             (baselineScreen.height * factor).coerceAtMost(rootBounds.height)
         }
@@ -307,20 +307,20 @@ sealed class ImeWindowConstraints(rootInsets: ImeInsets.Root) {
             when (formFactor.typeGuess) {
                 ImeFormFactor.Type.DESKTOP,
                 ImeFormFactor.Type.LARGE_TABLET,
-                ImeFormFactor.Type.TABLET_LANDSCAPE -> 2.dp
-                ImeFormFactor.Type.TABLET_PORTRAIT -> 2.dp
-                ImeFormFactor.Type.PHONE_LANDSCAPE -> 1.5.dp
-                ImeFormFactor.Type.PHONE_PORTRAIT -> 2.dp
+                ImeFormFactor.Type.TABLET_LANDSCAPE -> 1.dp
+                ImeFormFactor.Type.TABLET_PORTRAIT -> 1.dp
+                ImeFormFactor.Type.PHONE_LANDSCAPE -> 0.8.dp
+                ImeFormFactor.Type.PHONE_PORTRAIT -> 0.8.dp
             }
         }
         override val defKeyMarginV by calculation {
             when (formFactor.typeGuess) {
                 ImeFormFactor.Type.DESKTOP,
                 ImeFormFactor.Type.LARGE_TABLET,
-                ImeFormFactor.Type.TABLET_LANDSCAPE -> 5.dp
-                ImeFormFactor.Type.TABLET_PORTRAIT -> 5.dp
-                ImeFormFactor.Type.PHONE_LANDSCAPE -> 3.dp
-                ImeFormFactor.Type.PHONE_PORTRAIT -> 5.dp
+                ImeFormFactor.Type.TABLET_LANDSCAPE -> 2.dp
+                ImeFormFactor.Type.TABLET_PORTRAIT -> 2.dp
+                ImeFormFactor.Type.PHONE_LANDSCAPE -> 1.5.dp
+                ImeFormFactor.Type.PHONE_PORTRAIT -> 1.5.dp
             }
         }
 

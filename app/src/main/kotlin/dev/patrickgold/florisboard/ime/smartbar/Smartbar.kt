@@ -25,7 +25,10 @@ import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -304,12 +307,12 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
             else -> null
         }
 
-        if (action != null) {
-            QuickActionButton(
-                modifier = Modifier.padding(horizontal = 4.dp),
-                action = action,
-            )
-        } else {
+        val stickyList = actionArrangement.effectiveStickyActions
+    if (stickyList.isNotEmpty()) {
+        Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
+            for (sticky in stickyList) { QuickActionButton(modifier = Modifier.padding(horizontal = 2.dp), action = sticky) }
+        }
+    } else {
             Spacer(
                 modifier = Modifier
                     .padding(horizontal = 4.dp)

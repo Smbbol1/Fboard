@@ -75,8 +75,8 @@ fun QuickActionsEditorPanel() {
 
     // We get the current arrangement once and do not observe on purpose
     val actionArrangement = remember { prefs.smartbar.actionArrangement.get() }
-    var stickyAction by remember(actionArrangement) {
-        mutableStateOf(actionArrangement.stickyAction ?: NoopAction)
+    val stickyActions = remember(actionArrangement) {
+        actionArrangement.effectiveStickyActions.ifEmpty { listOf(NoopAction) }.toMutableStateList()
     }
     val dynamicActions = remember(actionArrangement) {
         actionArrangement.dynamicActions.ifEmpty { listOf(NoopAction) }.toMutableStateList()
@@ -108,18 +108,18 @@ fun QuickActionsEditorPanel() {
 
     fun indexOfStickyAction(item: LazyGridItemInfo): Int {
         val i = item.index
-        return if (i == 1) 0 else ItemNotFound
+        return if (i >= 1 && i < stickyActions.size + 1) i - 1 else ItemNotFound
     }
 
     fun indexOfDynamicAction(item: LazyGridItemInfo): Int {
         val i = item.index
-        val base = 3
+        val base = stickyActions.size + 2
         return if (i >= base && i < (dynamicActions.size + base)) i - base else ItemNotFound
     }
 
     fun indexOfHiddenAction(item: LazyGridItemInfo): Int {
         val i = item.index
-        val base = dynamicActions.size + 4
+        val base = stickyActions.size + dynamicActions.size + 3
         return if (i >= base && i < (hiddenActions.size + base)) i - base else ItemNotFound
     }
 
@@ -133,8 +133,9 @@ fun QuickActionsEditorPanel() {
     }
 
     fun removeAllMarkers() {
-        if (stickyAction == DragMarkerAction) {
-            stickyAction = NoopAction
+        stickyActions.remove(DragMarkerAction)
+        if (stickyActions.isEmpty()) {
+            stickyActions.add(NoopAction)
         }
         dynamicActions.remove(DragMarkerAction)
         if (dynamicActions.isEmpty()) {
@@ -151,9 +152,9 @@ fun QuickActionsEditorPanel() {
         val stickyActionIndex = indexOfStickyAction(item)
         val dynamicActionIndex = indexOfDynamicAction(item)
         val hiddenActionIndex = indexOfHiddenAction(item)
-        if (stickyActionIndex != ItemNotFound && stickyAction != NoopAction) {
-            activeDragAction = stickyAction
-            stickyAction = DragMarkerAction
+        if (stickyActionIndex != ItemNotFound && stickyActions[stickyActionIndex] != NoopAction) {
+            activeDragAction = stickyActions[stickyActionIndex]
+            stickyActions[stickyActionIndex] = DragMarkerAction
         } else if (dynamicActionIndex != ItemNotFound && dynamicActions[dynamicActionIndex] != NoopAction) {
             activeDragAction = dynamicActions[dynamicActionIndex]
             dynamicActions[dynamicActionIndex] = DragMarkerAction
@@ -175,12 +176,14 @@ fun QuickActionsEditorPanel() {
         val stickyActionIndex = indexOfStickyAction(item)
         val dynamicActionIndex = indexOfDynamicAction(item)
         val hiddenActionIndex = indexOfHiddenAction(item)
-        if (stickyActionIndex != ItemNotFound && stickyAction != DragMarkerAction) {
-            if (stickyAction != NoopAction) {
-                dynamicActions.add(0, stickyAction)
-            }
+        if (stickyActionIndex != ItemNotFound && stickyActions[stickyActionIndex] != DragMarkerAction) {
+            val wasNoop = stickyActions[stickyActionIndex] == NoopAction
             removeAllMarkers()
-            stickyAction = DragMarkerAction
+            if (wasNoop) {
+                stickyActions[stickyActionIndex] = DragMarkerAction
+            } else {
+                stickyActions.add(stickyActionIndex, DragMarkerAction)
+            }
         } else if (dynamicActionIndex != ItemNotFound && dynamicActions[dynamicActionIndex] != DragMarkerAction) {
             if (dynamicActions[dynamicActionIndex] == NoopAction) {
                 removeAllMarkers()
@@ -203,8 +206,9 @@ fun QuickActionsEditorPanel() {
     fun completeDragGestureAndCleanUp() {
         val action = activeDragAction
         if (action != null) {
-            if (stickyAction == DragMarkerAction) {
-                stickyAction = action
+            val s = stickyActions.indexOf(DragMarkerAction)
+            if (s >= 0) {
+                stickyActions[s] = action
             } else {
                 val i = dynamicActions.indexOf(DragMarkerAction)
                 if (i >= 0) {
@@ -225,10 +229,12 @@ fun QuickActionsEditorPanel() {
     DisposableEffect(Unit) {
         onDispose {
             completeDragGestureAndCleanUp()
+            val cleanSticky = stickyActions.filter { it != NoopAction && it != DragMarkerAction }
             val newActionArrangement = QuickActionArrangement(
-                if (stickyAction != NoopAction && stickyAction != DragMarkerAction) stickyAction else null,
+                cleanSticky.firstOrNull(),
                 dynamicActions.filter { it != NoopAction && it != DragMarkerAction },
                 hiddenActions.filter { it != NoopAction && it != DragMarkerAction },
+                cleanSticky,
             )
             runBlocking {
                 prefs.smartbar.actionArrangement.set(newActionArrangement)
@@ -289,18 +295,18 @@ fun QuickActionsEditorPanel() {
                 state = gridState,
             ) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    val n = if (stickyAction != NoopAction) 1 else 0
+                    val n = stickyActions.count { it != NoopAction }
                     Subheader(
                         text = stringRes(R.string.quick_actions_editor__subheader_sticky_action, "n" to n),
                     )
                 }
-                item(key = keyOf(stickyAction)) {
-                    QuickActionButton(
-                        modifier = Modifier.animateItem(),
-                        action = stickyAction,
-                        type = QuickActionBarType.EDITOR_TILE,
-                    )
-                }
+                itemsIndexed(stickyActions, key = { i, a -> "s_" + (keyOf(a) ?: i) }) { _, action ->
+                QuickActionButton(
+                    modifier = Modifier.animateItem(),
+                    action = action,
+                    type = QuickActionBarType.EDITOR_TILE,
+                )
+            }
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     val n = dynamicActions.count { it != NoopAction }
                     Subheader(
