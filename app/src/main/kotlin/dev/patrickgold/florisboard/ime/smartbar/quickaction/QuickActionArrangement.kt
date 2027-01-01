@@ -120,7 +120,6 @@ data class QuickActionArrangement(
             hiddenActions = hiddenActions.mapNotNull { it.migrateToK3DescriptorOrNull() },
             stickyActions = stickyActions.mapNotNull { it.migrateToK3DescriptorOrNull() },
         )
-
     companion object {
         val Default = QuickActionArrangement(
             stickyAction = QuickAction.InsertK3Descriptor(ImeActions.ExternalVoiceInput),
