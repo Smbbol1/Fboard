@@ -54,6 +54,7 @@ object QuickActionSwapState {
 @Serializable
 @Serializable
 @Serializable
+@Serializable
 data class QuickActionArrangement(
 data class QuickActionArrangement(
 data class QuickActionArrangement(
@@ -129,7 +130,6 @@ data class QuickActionArrangement(
                 QuickAction.InsertK3Descriptor(ImeActions.Delete),
                 QuickAction.InsertK3Descriptor(ImeActions.HideImeWindow),
             ),
-            hiddenActions = emptyList(),
     object Serializer : PreferenceSerializer<QuickActionArrangement> {
         override fun serialize(value: QuickActionArrangement): String {
             return QuickActionJsonConfig.encodeToString(value)
