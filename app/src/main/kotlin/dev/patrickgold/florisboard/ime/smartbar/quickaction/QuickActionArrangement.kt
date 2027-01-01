@@ -51,7 +51,8 @@ object QuickActionSwapState {
     val selectedAction = mutableStateOf<QuickAction?>(null)
 }
 
-@Serializable(
+@Serializable
+data class QuickActionArrangement(
     val stickyAction: QuickAction? = null,
     val dynamicActions: List<QuickAction>,
     val hiddenActions: List<QuickAction>,
