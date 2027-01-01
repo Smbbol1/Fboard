@@ -87,7 +87,7 @@ fun QuickActionButton(
     val scope = rememberCoroutineScope()
     val swapTarget = QuickActionSwapState.selectedAction.value
     val isSwapSelected = type == QuickActionBarType.INTERACTIVE_BUTTON && swapTarget == action
-    val swapMod = if (isSwapSelected) micMod.border(2.dp, Color(0xFFFACC15), RoundedCornerShape(10.dp)).background(Color(0x40FACC15), RoundedCornerShape(10.dp)) else micMod
+    val swapMod = if (isSwapSelected) micMod.border(2.dp, Color(0xFF22C55E), RoundedCornerShape(10.dp)).background(Color(0x4022C55E), RoundedCornerShape(10.dp)) else micMod
     val gestureMod = swapMod.pointerInput(action, type, swapTarget) {
         if (descriptor == ImeActions.ToggleActionsOverflow) return@pointerInput
         awaitEachGesture {
@@ -106,22 +106,40 @@ fun QuickActionButton(
                         }
                     }
                 }
-                waitForUpOrCancellation(pass = PointerEventPass.Initial)
+                val up = waitForUpOrCancellation(pass = PointerEventPass.Initial)
                 job.cancel()
-                if (triggered) down.consume()
+                if (triggered) {
+                    down.consume()
+                } else if (up != null && swapTarget != null) {
+                    up.consume()
+                    if (swapTarget == action) {
+                        QuickActionSwapState.selectedAction.value = null
+                    } else {
+                        scope.launch {
+                            val cur = prefs.smartbar.actionArrangement.get()
+                            fun sw(it: QuickAction) = if (it == swapTarget) action else if (it == action) swapTarget else it
+                            val newStickies = cur.effectiveStickyActions().map(::sw)
+                            val newDyn = cur.dynamicActions.map(::sw)
+                            val newHid = cur.hiddenActions.map(::sw)
+                            prefs.smartbar.actionArrangement.set(cur.copy(stickyAction = newStickies.firstOrNull(), stickyActions = newStickies, dynamicActions = newDyn, hiddenActions = newHid).distinct())
+                            QuickActionSwapState.selectedAction.value = null
+                            imeController.updateStateBlocking { state -> state.copy(flags = state.flags.withActionsOverflowVisible(false)) }
+                        }
+                    }
+                }
             } else if (type == QuickActionBarType.INTERACTIVE_TILE && swapTarget != null) {
                 val up = waitForUpOrCancellation(pass = PointerEventPass.Initial)
                 if (up != null) {
                     up.consume()
                     scope.launch {
                         val cur = prefs.smartbar.actionArrangement.get()
-                        val newSticky = cur.stickyAction?.let { if (it == swapTarget) action else it }
-                        val newStickies = cur.stickyActions.map { if (it == swapTarget) action else it }
-                        val newDyn = cur.dynamicActions.map { if (it == swapTarget) action else it }
-                        val newHid = cur.hiddenActions.map { if (it == swapTarget) action else it }
-                        prefs.smartbar.actionArrangement.set(cur.copy(stickyAction = newSticky, stickyActions = newStickies, dynamicActions = newDyn, hiddenActions = newHid).distinct())
+                        fun sw(it: QuickAction) = if (it == swapTarget) action else if (it == action) swapTarget else it
+                        val newStickies = cur.effectiveStickyActions().map(::sw)
+                        val newDyn = cur.dynamicActions.map(::sw)
+                        val newHid = cur.hiddenActions.map(::sw)
+                        prefs.smartbar.actionArrangement.set(cur.copy(stickyAction = newStickies.firstOrNull(), stickyActions = newStickies, dynamicActions = newDyn, hiddenActions = newHid).distinct())
                         QuickActionSwapState.selectedAction.value = null
-                        imeController.updateStateBlocking { state = state.copy(flags = state.flags.withActionsOverflowVisible(false)) }
+                        imeController.updateStateBlocking { state -> state.copy(flags = state.flags.withActionsOverflowVisible(false)) }
                     }
                 }
             }
