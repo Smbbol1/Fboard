@@ -53,8 +53,6 @@ object QuickActionSwapState {
 
 @Serializable
 data class QuickActionArrangement(
-data class QuickActionArrangement(
-data class QuickActionArrangement(
     val stickyAction: QuickAction? = null,
     val dynamicActions: List<QuickAction>,
     val hiddenActions: List<QuickAction>,
