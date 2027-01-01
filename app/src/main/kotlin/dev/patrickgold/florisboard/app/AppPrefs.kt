@@ -575,7 +575,7 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "smartbar__layout",
             default = SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED,
         )
-        val actionArrangement = custom(
+        val actionArrangement = custom<QuickActionArrangement>(
             key = "smartbar__action_arrangement",
             default = QuickActionArrangement.Default,
             serializer = QuickActionArrangement.Serializer,
