@@ -307,7 +307,7 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
             else -> null
         }
 
-        val stickyList = actionArrangement.effectiveStickyActions
+        val stickyList = actionArrangement.effectiveStickyActions().distinct()
     if (stickyList.isNotEmpty()) {
         Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
             for (sticky in stickyList) { QuickActionButton(modifier = Modifier.padding(horizontal = 2.dp), action = sticky) }

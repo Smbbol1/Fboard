@@ -203,6 +203,13 @@ fun QuickActionsEditorPanel() {
         }
     }
 
+    fun persistArrangement() {
+        val cs = stickyActions.filter { it != NoopAction && it != DragMarkerAction }.distinct()
+        val cd = dynamicActions.filter { it != NoopAction && it != DragMarkerAction }.distinct()
+        val ch = hiddenActions.filter { it != NoopAction && it != DragMarkerAction }.distinct()
+        runBlocking { prefs.smartbar.actionArrangement.set(QuickActionArrangement(cs.firstOrNull(), cd, ch, cs)) }
+    }
+
     fun completeDragGestureAndCleanUp() {
         val action = activeDragAction
         if (action != null) {
@@ -224,6 +231,7 @@ fun QuickActionsEditorPanel() {
         activeDragAction = null
         activeDragPosition = IntOffset.Zero
         activeDragSize = IntSize.Zero
+        persistArrangement()
     }
 
     DisposableEffect(Unit) {
@@ -260,6 +268,7 @@ fun QuickActionsEditorPanel() {
                     elementName = FlorisImeUi.SmartbarActionsEditorHeaderButton.elementName,
                     modifier = Modifier.fillMaxHeight().aspectRatio(1f),
                     onClick = {
+                        persistArrangement()
                         imeController.updateStateBlocking {
                             state = state.copy(
                                 flags = state.flags

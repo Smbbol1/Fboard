@@ -63,7 +63,7 @@ fun QuickActionsOverflowPanel() {
     }
     val visibleActions = remember(actionArrangement, dynamicActionsCountToShow, swapTarget) {
         if (swapTarget != null) {
-            (QuickActionArrangement.Default.dynamicActions + actionArrangement.dynamicActions + actionArrangement.hiddenActions).distinct().filter { it != swapTarget }
+            (actionArrangement.effectiveStickyActions() + QuickActionArrangement.Default.dynamicActions + actionArrangement.dynamicActions + actionArrangement.hiddenActions).distinct().filter { it != swapTarget }
         } else {
             actionArrangement.dynamicActions.takeLast(dynamicActionsCountToShow)
         }

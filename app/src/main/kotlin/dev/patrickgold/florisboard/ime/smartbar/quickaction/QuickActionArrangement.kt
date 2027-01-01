@@ -57,8 +57,7 @@ object QuickActionSwapState {
     val hiddenActions: List<QuickAction>,
     val stickyActions: List<QuickAction> = emptyList(),
 ) {
-    val effectiveStickyActions: List<QuickAction>
-        get() = stickyActions.ifEmpty { listOfNotNull(stickyAction) }
+    fun effectiveStickyActions(): List<QuickAction> = stickyActions.ifEmpty { listOfNotNull(stickyAction) }
 
     operator fun contains(action: QuickAction): Boolean {
         return effectiveStickyActions.contains(action) || dynamicActions.contains(action) || hiddenActions.contains(action)
@@ -75,15 +74,15 @@ object QuickActionSwapState {
 
     fun distinct(): QuickActionArrangement {
         val distinctSet = mutableSetOf<QuickAction>()
-        if (stickyAction != null) {
-            distinctSet.add(stickyAction)
-        }
+        val sourceSticky = if (stickyActions.isNotEmpty()) stickyActions else listOfNotNull(stickyAction)
+        val distinctStickyActions = sourceSticky.filter { distinctSet.add(it) }
         val distinctDynamicActions = dynamicActions.filter { distinctSet.add(it) }
         val distinctHiddenActions = hiddenActions.filter { distinctSet.add(it) }
         return QuickActionArrangement(
-            stickyAction = stickyAction,
+            stickyAction = distinctStickyActions.firstOrNull(),
             dynamicActions = distinctDynamicActions,
             hiddenActions = distinctHiddenActions,
+            stickyActions = if (stickyActions.isNotEmpty()) distinctStickyActions else emptyList(),
         )
     }
 
@@ -92,13 +91,14 @@ object QuickActionSwapState {
             stickyAction = stickyAction?.migrateToK3DescriptorOrNull(),
             dynamicActions = dynamicActions.mapNotNull { it.migrateToK3DescriptorOrNull() },
             hiddenActions = hiddenActions.mapNotNull { it.migrateToK3DescriptorOrNull() },
+            stickyActions = stickyActions.mapNotNull { it.migrateToK3DescriptorOrNull() },
         )
     }
 
     companion object {
         val Default = QuickActionArrangement(
             stickyAction = QuickAction.InsertK3Descriptor(ImeActions.ExternalVoiceInput),
-        stickyActions = listOf(QuickAction.InsertK3Descriptor(ImeActions.ExternalVoiceInput)),
+        stickyActions = emptyList(),
             dynamicActions = listOf(
                 QuickAction.InsertK3Descriptor(ImeActions.ToggleFloatingWindow),
                 QuickAction.InsertK3Descriptor(ImeActions.ToggleResizeMode),
