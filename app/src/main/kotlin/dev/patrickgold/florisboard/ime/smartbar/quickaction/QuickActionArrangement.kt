@@ -52,6 +52,7 @@ object QuickActionSwapState {
 }
 
 @Serializable
+@Serializable
 data class QuickActionArrangement(
 data class QuickActionArrangement(
 data class QuickActionArrangement(
@@ -129,7 +130,6 @@ data class QuickActionArrangement(
             ),
             hiddenActions = emptyList(),
         )
-    }
     object Serializer : PreferenceSerializer<QuickActionArrangement> {
         override fun serialize(value: QuickActionArrangement): String {
             return QuickActionJsonConfig.encodeToString(value)
