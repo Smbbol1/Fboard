@@ -51,8 +51,7 @@ object QuickActionSwapState {
     val selectedAction = mutableStateOf<QuickAction?>(null)
 }
 
-@Serializable
-data class QuickActionArrangement(
+@Serializable(
     val stickyAction: QuickAction? = null,
     val dynamicActions: List<QuickAction>,
     val hiddenActions: List<QuickAction>,
@@ -84,14 +83,14 @@ data class QuickActionArrangement(
             dynamicActions = distinctDynamicActions,
             hiddenActions = distinctHiddenActions,
             stickyActions = if (stickyActions.isNotEmpty()) distinctStickyActions else emptyList(),
-        )
-    }
+        )    }
 
     fun migrateToK3Descriptors(): QuickActionArrangement {
         return QuickActionArrangement(
             stickyAction = stickyAction?.migrateToK3DescriptorOrNull(),
             dynamicActions = dynamicActions.mapNotNull { it.migrateToK3DescriptorOrNull() },
             hiddenActions = hiddenActions.mapNotNull { it.migrateToK3DescriptorOrNull() },
+            stickyActions = stickyActions.mapNotNull { it.migrateToK3DescriptorOrNull() },
             stickyActions = stickyActions.mapNotNull { it.migrateToK3DescriptorOrNull() },
         )
     }
@@ -135,7 +134,7 @@ data class QuickActionArrangement(
         }
 
         override fun deserialize(value: String): QuickActionArrangement {
-            return QuickActionJsonConfig.decodeFromString(value)
+            return runCatching { QuickActionJsonConfig.decodeFromString<QuickActionArrangement>(value) }.getOrElse { Default }
         }
     }
 }
