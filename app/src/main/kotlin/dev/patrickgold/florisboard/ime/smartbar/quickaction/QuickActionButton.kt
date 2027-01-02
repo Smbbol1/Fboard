@@ -101,7 +101,7 @@ fun QuickActionButton(
                         QuickActionSwapState.selectedAction.value = null
                     } else {
                         QuickActionSwapState.selectedAction.value = action
-                        if (!imeState.isActionsOverflowVisible) {
+                        if (!imeState.flags.isActionsOverflowVisible) {
                             imeController.updateStateBlocking { emitDescriptor(ImeActions.ToggleActionsOverflow) }
                         }
                     }
