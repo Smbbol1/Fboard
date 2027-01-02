@@ -5,7 +5,7 @@
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- * http://apache.org
+ * http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -16,18 +16,17 @@
 
 package dev.patrickgold.florisboard.ime.smartbar.quickaction
 
-import androidx.compose.runtime.mutableStateOf
 import dev.patrickgold.florisboard.ime.keyboard.KeyData
 import dev.patrickgold.florisboard.ime.keyboard3.ImeActions
 import dev.patrickgold.florisboard.ime.text.keyboard.TextKeyData
 import dev.patrickgold.jetpref.datastore.model.PreferenceSerializer
+import androidx.compose.runtime.mutableStateOf
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.plus
 import kotlinx.serialization.modules.polymorphic
-import kotlinx.serialization.serializer
+import kotlin.contracts.contract
 
 val QuickActionJsonConfig = Json {
     classDiscriminator = "$"
@@ -64,6 +63,15 @@ data class QuickActionArrangement(
         return effectiveStickyActions().contains(action) || dynamicActions.contains(action) || hiddenActions.contains(action)
     }
 
+    inline fun forEach(block: (QuickAction) -> Unit) {
+        contract {
+            callsInPlace(block)
+        }
+        stickyAction?.let { block(it) }
+        dynamicActions.forEach { block(it) }
+        hiddenActions.forEach { block(it) }
+    }
+
     fun distinct(): QuickActionArrangement {
         val distinctSet = mutableSetOf<QuickAction>()
         val sourceSticky = if (stickyActions.isNotEmpty()) stickyActions else listOfNotNull(stickyAction)
@@ -75,8 +83,7 @@ data class QuickActionArrangement(
             dynamicActions = distinctDynamicActions,
             hiddenActions = distinctHiddenActions,
             stickyActions = if (stickyActions.isNotEmpty()) distinctStickyActions else emptyList(),
-        )
-    }
+        )    }
 
     fun migrateToK3Descriptors(): QuickActionArrangement {
         return QuickActionArrangement(
@@ -84,60 +91,61 @@ data class QuickActionArrangement(
             dynamicActions = dynamicActions.mapNotNull { it.migrateToK3DescriptorOrNull() },
             hiddenActions = hiddenActions.mapNotNull { it.migrateToK3DescriptorOrNull() },
             stickyActions = stickyActions.mapNotNull { it.migrateToK3DescriptorOrNull() },
+            stickyActions = stickyActions.mapNotNull { it.migrateToK3DescriptorOrNull() },
         )
+    }
+
     companion object {
         val Default = QuickActionArrangement(
             stickyAction = QuickAction.InsertK3Descriptor(ImeActions.ExternalVoiceInput),
+        stickyActions = emptyList(),
             dynamicActions = listOf(
-                QuickAction.InsertK3Descriptor(ImeActions.OpenQuickActionsOverflow),
+                QuickAction.InsertK3Descriptor(ImeActions.ToggleFloatingWindow),
+                QuickAction.InsertK3Descriptor(ImeActions.ToggleResizeMode),
                 QuickAction.InsertK3Descriptor(ImeActions.Undo),
                 QuickAction.InsertK3Descriptor(ImeActions.Redo),
-                QuickAction.InsertK3Descriptor(ImeActions.Copy),
-                QuickAction.InsertK3Descriptor(ImeActions.Paste),
-                QuickAction.InsertK3Descriptor(ImeActions.ClipboardManager),
+                QuickAction.InsertK3Descriptor(ImeActions.ShowClipboardPanel),
                 QuickAction.InsertK3Descriptor(ImeActions.Settings),
-            ),
-            hiddenActions = listOf(
-                QuickAction.InsertK3Descriptor(ImeActions.SelectAll),
-                QuickAction.InsertK3Descriptor(ImeActions.Cut),
-                QuickAction.InsertK3Descriptor(ImeActions.ToggleOneHandedMode),
-                QuickAction.InsertK3Descriptor(ImeActions.ToggleIncognitoMode),
+                QuickAction.InsertK3Descriptor(ImeActions.ShowMediaPanel),
+                QuickAction.InsertK3Descriptor(ImeActions.ToggleCompactLayout),
                 QuickAction.InsertK3Descriptor(ImeActions.ToggleAutocorrect),
-                QuickAction.InsertK3Descriptor(ImeActions.ToggleSplitMode),
-                QuickAction.InsertK3Descriptor(ImeActions.ToggleFloatingMode),
+                QuickAction.InsertK3Descriptor(ImeActions.TogglePersonalizedLearning),
                 QuickAction.InsertK3Descriptor(ImeActions.ArrowUp),
                 QuickAction.InsertK3Descriptor(ImeActions.ArrowDown),
                 QuickAction.InsertK3Descriptor(ImeActions.ArrowLeft),
                 QuickAction.InsertK3Descriptor(ImeActions.ArrowRight),
-                QuickAction.InsertK3Descriptor(ImeActions.MoveToStartOfLine),
-                QuickAction.InsertK3Descriptor(ImeActions.MoveToEndOfLine),
-                QuickAction.InsertK3Descriptor(ImeActions.DeleteWord),
-                QuickAction.InsertK3Descriptor(ImeActions.ForwardDelete),
+                QuickAction.InsertK3Descriptor(ImeActions.ClipboardClearPrimaryClip),
+                QuickAction.InsertK3Descriptor(ImeActions.ClipboardCopy),
+                QuickAction.InsertK3Descriptor(ImeActions.ClipboardCut),
+                QuickAction.InsertK3Descriptor(ImeActions.ClipboardPaste),
+                QuickAction.InsertK3Descriptor(ImeActions.SelectAll),
+                QuickAction.InsertK3Descriptor(ImeActions.Share),
+                QuickAction.InsertK3Descriptor(ImeActions.SwitchToNextSubtype),
+                QuickAction.InsertK3Descriptor(ImeActions.Delete),
+                QuickAction.InsertK3Descriptor(ImeActions.HideImeWindow),
             ),
-            stickyActions = emptyList(),
+            hiddenActions = emptyList(),
         )
+    }
 
-        object Serializer : PreferenceSerializer<QuickActionArrangement> {
-            override fun serialize(value: QuickActionArrangement): String {
-                val obj = buildJsonObject {
-                    put("stickyAction", QuickActionJsonConfig.encodeToJsonElement(serializer<QuickAction?>(), value.stickyAction))
-                    put("dynamicActions", QuickActionJsonConfig.encodeToJsonElement(serializer<List<QuickAction>>(), value.dynamicActions))
-                    put("hiddenActions", QuickActionJsonConfig.encodeToJsonElement(serializer<List<QuickAction>>(), value.hiddenActions))
-                    put("stickyActions", QuickActionJsonConfig.encodeToJsonElement(serializer<List<QuickAction>>(), value.stickyActions))
+    object Serializer : PreferenceSerializer<QuickActionArrangement> {
+            override fun serialize(v: QuickActionArrangement): String {
+                val o = kotlinx.serialization.json.buildJsonObject {
+                    put("stickyAction", QuickActionJsonConfig.encodeToJsonElement(kotlinx.serialization.serializer<QuickAction?>(), v.stickyAction))
+                    put("dynamicActions", QuickActionJsonConfig.encodeToJsonElement(kotlinx.serialization.serializer<List<QuickAction>>(), v.dynamicActions))
+                    put("hiddenActions", QuickActionJsonConfig.encodeToJsonElement(kotlinx.serialization.serializer<List<QuickAction>>(), v.hiddenActions))
+                    put("stickyActions", QuickActionJsonConfig.encodeToJsonElement(kotlinx.serialization.serializer<List<QuickAction>>(), v.stickyActions))
                 }
-                return QuickActionJsonConfig.encodeToString(JsonObject.serializer(), obj)
+                return QuickActionJsonConfig.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), o)
             }
-
-            override fun deserialize(value: String): QuickActionArrangement = runCatching {
-                val obj = QuickActionJsonConfig.parseToJsonElement(value) as JsonObject
+            override fun deserialize(v: String): QuickActionArrangement = runCatching {
+                val o = QuickActionJsonConfig.parseToJsonElement(v) as kotlinx.serialization.json.JsonObject
                 QuickActionArrangement(
-                    stickyAction = obj["stickyAction"]?.let { QuickActionJsonConfig.decodeFromJsonElement(serializer<QuickAction?>(), it) },
-                    dynamicActions = obj["dynamicActions"]?.let { QuickActionJsonConfig.decodeFromJsonElement(serializer<List<QuickAction>>(), it) } ?: emptyList(),
-                    hiddenActions = obj["hiddenActions"]?.let { QuickActionJsonConfig.decodeFromJsonElement(serializer<List<QuickAction>>(), it) } ?: emptyList(),
-                    stickyActions = obj["stickyActions"]?.let { QuickActionJsonConfig.decodeFromJsonElement(serializer<List<QuickAction>>(), it) } ?: emptyList(),
+                    o["stickyAction"]?.let { QuickActionJsonConfig.decodeFromJsonElement(kotlinx.serialization.serializer<QuickAction?>(), it) },
+                    o["dynamicActions"]?.let { QuickActionJsonConfig.decodeFromJsonElement(kotlinx.serialization.serializer<List<QuickAction>>(), it) } ?: emptyList(),
+                    o["hiddenActions"]?.let { QuickActionJsonConfig.decodeFromJsonElement(kotlinx.serialization.serializer<List<QuickAction>>(), it) } ?: emptyList(),
+                    o["stickyActions"]?.let { QuickActionJsonConfig.decodeFromJsonElement(kotlinx.serialization.serializer<List<QuickAction>>(), it) } ?: emptyList(),
                 )
             }.getOrElse { Default }
         }
-    }
-}
 }
