@@ -50,7 +50,7 @@ fun QuickActionsRow(
     val actionArrangement by prefs.smartbar.actionArrangement.collectAsState()
     val sharedActionsExpanded by prefs.smartbar.sharedActionsExpanded.collectAsState()
 
-    val dynamicActions = remember(smartbarLayout, actionArrangement) { actionArrangement.effectiveStickyActions.ifEmpty { actionArrangement.dynamicActions } }
+    val dynamicActions = remember(smartbarLayout, actionArrangement) { actionArrangement.effectiveStickyActions().ifEmpty { actionArrangement.dynamicActions } }
     val showOverflowAction = actionArrangement.stickyAction != null ||
         smartbarLayout != SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED || !sharedActionsExpanded
 
