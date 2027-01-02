@@ -20,12 +20,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
 import dev.patrickgold.florisboard.FlorisImeService
+import dev.patrickgold.florisboard.app.FlorisAppActivity
 
 @Composable
 fun VoiceDictationPanel() {
     val context = LocalContext.current
-    LaunchedEffect(Unit) { VoskOfflineEngine.checkAndLoadModel(context, autoStart = true) }
+    LaunchedEffect(Unit) { if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) { VoskOfflineEngine.checkAndLoadModel(context, autoStart = true) } else { context.startActivity(Intent(context, FlorisAppActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
     Column(
         modifier = Modifier.fillMaxWidth().height(230.dp).background(Color(0xFF16181D)).padding(14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

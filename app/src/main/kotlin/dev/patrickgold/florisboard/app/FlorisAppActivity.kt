@@ -19,7 +19,11 @@ package dev.patrickgold.florisboard.app
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
@@ -95,6 +99,8 @@ class FlorisAppActivity : ComponentActivity() {
     private var resourcesContext by mutableStateOf(this as Context)
     private var intentToBeHandled by mutableStateOf<Intent?>(null)
 
+    private val micPermLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Splash screen should be installed before calling super.onCreate()
         installSplashScreen().apply {
@@ -141,6 +147,7 @@ class FlorisAppActivity : ComponentActivity() {
                 }
             }
             onNewIntent(intent)
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { micPermLauncher.launch(Manifest.permission.RECORD_AUDIO) }
         }
     }
 
