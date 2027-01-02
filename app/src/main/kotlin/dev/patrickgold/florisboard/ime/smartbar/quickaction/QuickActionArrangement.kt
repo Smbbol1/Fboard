@@ -90,7 +90,8 @@ data class QuickActionArrangement(
             stickyAction = stickyAction?.migrateToK3DescriptorOrNull(),
             dynamicActions = dynamicActions.mapNotNull { it.migrateToK3DescriptorOrNull() },
             hiddenActions = hiddenActions.mapNotNull { it.migrateToK3DescriptorOrNull() },
-            stickyActions = stickyActions.mapNotNull { it.migrateToK3DescriptorOrNull() },
+            stickyActions = stickyActions.mapNotNull { it.migrateToK3DescriptorOrNull() }
+        )
     }
 
     companion object {
