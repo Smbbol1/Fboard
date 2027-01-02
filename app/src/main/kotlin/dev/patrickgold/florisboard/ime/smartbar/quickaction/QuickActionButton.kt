@@ -123,7 +123,7 @@ fun QuickActionButton(
                             val newHid = cur.hiddenActions.map(::sw)
                             prefs.smartbar.actionArrangement.set(cur.copy(stickyAction = newStickies.firstOrNull(), stickyActions = newStickies, dynamicActions = newDyn, hiddenActions = newHid).distinct())
                             QuickActionSwapState.selectedAction.value = null
-                            imeController.updateStateBlocking { state -> state.copy(flags = state.flags.withActionsOverflowVisible(false)) }
+                            imeController.updateStateBlocking { state = state.copy(flags = state.flags.withActionsOverflowVisible(false)) }
                         }
                     }
                 }
@@ -139,7 +139,7 @@ fun QuickActionButton(
                         val newHid = cur.hiddenActions.map(::sw)
                         prefs.smartbar.actionArrangement.set(cur.copy(stickyAction = newStickies.firstOrNull(), stickyActions = newStickies, dynamicActions = newDyn, hiddenActions = newHid).distinct())
                         QuickActionSwapState.selectedAction.value = null
-                        imeController.updateStateBlocking { state -> state.copy(flags = state.flags.withActionsOverflowVisible(false)) }
+                        imeController.updateStateBlocking { state = state.copy(flags = state.flags.withActionsOverflowVisible(false)) }
                     }
                 }
             }
